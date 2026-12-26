@@ -2,6 +2,19 @@
 
 帮助商务根据近期作品判断哪些创作者值得联系，并保留推荐依据和待确认的拍摄条件。
 
+## 12 月 26 日交付
+
+- [当日工作报告与活动卡](docs/2026-12-26-小红书达人筛选与建联日报.md)
+- [32 位模拟候选与空白盲评表](docs/2026-12-26-模拟候选池与盲评表.md)。参与盲评时先读本表，独立提交后再看推荐名单。
+- [第三版星选 AI 工作台](prototype/index.html)。下载整个仓库后双击 `prototype/index.html`，五个页面使用虚构案例和本地规则，不发送消息。
+- [数据来源与数据库方案](docs/小红书达人数据获取与自有数据库建设方案.md) · [供应商对照](docs/小红书达人数据供应商专项调研.md) · [档案与详情实测](docs/单个达人档案与笔记详情实测.md)
+
+### 本地数据验证
+
+在项目根目录使用 Python 3.10 或更新版本运行 `python -B -m unittest discover -s database -v`。测试使用临时数据，无需接口密钥。实际样本、SQLite 文件和生成的只读页面不随仓库发布。
+
+使用获准的按日 JSONL 文件时，每行需包含 `source`、`author_id`、`note_id`、Unix 秒时间戳 `time`，可选 `title` 和 `likes`。将文件命名为采样日，如 `local-samples/20261225.jsonl`。用 `python -B database/store.py preview` 预览默认文件，确认后将 `preview` 换成 `import`。其他采样日请在操作名后附文件路径。导入后执行 `python -B database/viewer.py --open` 查看本地快照。
+
 ## 12 月 23 日进展
 
 [查看首轮竞品调研](docs/小红书达人筛选竞品调研.md)

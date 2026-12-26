@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星选 AI · 本地达人库</title>
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="../prototype/workspace.css">
+<style>
+header .wrap{display:flex;justify-content:space-between;min-height:68px}
+.logo{display:flex;align-items:center}
+main{padding-top:28px}
+h1{font-size:27px}
+header small{display:flex;align-items:center;gap:6px}
+.sub{margin:5px 0 22px;color:var(--muted);font-size:14px}
+.filters{padding:0;gap:10px;margin-bottom:18px;border:0;background:transparent}
+.filters .search{flex:1 1 240px}
+.search svg{color:var(--muted)}
+#layout{display:grid;grid-template-columns:34% 1fr;align-items:start;gap:20px}
+#roster,section{background:white;border-radius:15px;overflow:hidden;border:1px solid var(--line);min-width:0}
+#roster{max-height:calc(100dvh - 263px);overflow:auto;scrollbar-width:thin}
+#roster button{display:block;width:100%;padding:15px 20px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow-wrap:anywhere}
+#roster button[aria-pressed=true]{color:var(--deep);background:var(--soft)}
+button:focus-visible{outline-offset:-3px}
+#roster button>span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;font-weight:400;color:#4e536b}
+#roster .row{gap:5px}
+#roster .row b{font-size:15px}
+section{padding:24px 26px}
+#about{padding-bottom:16px;border-bottom:1px solid var(--line)}
+h2{font-size:21px}
+h3{font-size:17px;margin:6px 0 10px}
+#detailList{list-style:none;padding:0 0 0 5px}
+#detailList li{position:relative;padding:4px 0 21px 25px;overflow-wrap:anywhere}
+#detailList li:last-child{padding-bottom:0}
+#detailList li:before{content:"";position:absolute;top:10px;left:-5px;width:9px;height:9px;border-radius:50%;background:#8171ea}
+#detailList li:not(:last-child):after{content:"";position:absolute;top:25px;left:-1px;bottom:-4px;width:1px;background:#d9d8f2}
+.meta{font-size:13px;color:var(--muted)}
+details{margin-top:10px}
+summary{font-size:13px;color:var(--deep);padding:6px 0}
+table{font-size:13px;margin-top:6px;width:100%;text-align:left;border-collapse:collapse}
+td,th{padding:6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{color:#545574;background:var(--wash)}
+.notice{padding:10px 14px;margin-top:12px;background:#fff5e5;color:#774914;border-radius:9px;font-size:13px}
+footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:860px){
+ #layout{grid-template-columns:1fr;gap:12px}
+ #roster{max-height:214px}
+ #roster button{padding:12px 14px}
+ .filters .search{flex-basis:100%}
+ .filters button{flex:1;padding:8px 4px;font-size:13px}
+ .filters{gap:6px}
+ section{padding:16px}
+ header .wrap{min-height:56px}
+ main{padding-top:16px}
+ .sub{margin:4px 0 12px;text-wrap:balance}
+ h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
+ #detailList li{padding-left:15px}
+ td,th{font-size:12px;padding:5px 3px}
+ td:nth-child(-n+3),th:nth-child(-n+3){white-space:nowrap}
+ table.variants tr{display:grid;grid-template-columns:1.4fr 1fr .65fr}
+ table.variants th:last-child{display:none}
+ table.variants td:last-child{grid-column:1/-1;color:var(--muted)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="white" d="M14 3Q15 15 27 17Q15 18 14 30Q13 18 1 17Q13 15 14 3M25 1Q25 7 31 7Q25 8 25 14Q24 8 18 7Q24 7 25 1"/></svg></i>星选 <em>AI</em></div>
+  <a class="link" href="../prototype/index.html">返回模拟工作台</a>
+</div></header>
+<main class="wrap">
+  <div class="row"><h1>本地达人库</h1><small>小红书历史样本 · 只读</small></div>
+  <p id="stats" class="sub"></p>
+  <div class="filters">
+    <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0ZM15 15l6 6"/></svg>
+      <input type="search" id="query" placeholder="搜索标题、作者或作品代号" aria-label="搜索标题、作者或作品代号">
+    </label>
+    <button data-mode="all">全部作者</button><button data-mode="many">多篇作品</button><button data-mode="diff">点赞差异</button>
+  </div>
+  <div id="layout">
+    <aside id="roster" aria-label="作者列表"></aside>
+    <section aria-live="polite">
+      <div class="row" id="about"></div>
+      <ol id="detailList"></ol>
+      <footer><small>作者和作品以代号展示。样本仅含标题和部分指标，缺少正文、粉丝量与原帖链接，尚不能据此判断合作机会。</small></footer>
+    </section>
+  </div>
+  <div class="empty" id="empty" hidden>没有匹配的作者<button id="clear">清空筛选</button></div>
+</main>
+<script>
+'use strict';
+const notes=/*DATABASE*/;
+const $=s=>document.querySelector(s);
+const authors=new Map();
+const sources=new Map([['search','关键词搜索'],['first3','首次列表'],['recheck','备用列表']]);
+const make=(tag,value='',cls='')=>{
+  const el=document.createElement(tag);
+  el.textContent=value;
+  el.className=cls;
+  return el;
+};
+let mode='all', selected;
+for(const note of notes){
+  if(!authors.has(note.author)) authors.set(note.author,[]);
+  authors.get(note.author).push(note);
+  note.title=note.observations.find(o=>o.title)?.title||'标题缺失';
+  note.diff=new Set(note.observations.map(o=>o.likes).filter(x=>x!=null)).size>1;
+}
+const groups=[...authors.entries()].sort((a,b)=>b[1].length-a[1].length);
+const days=notes.flatMap(n=>n.observations.map(o=>o.day)).sort();
+const modes={all:()=>true,many:rows=>rows.length>1,diff:rows=>rows.some(n=>n.diff)};
+function display(){
+  for(const btn of $('#roster').children)btn.setAttribute('aria-pressed',btn.dataset.author===selected);
+  const rows=authors.get(selected);
+  $('#about').replaceChildren(make('h2','作者 '+selected),make('small',rows.length+' 篇作品 · 按发布时间倒序'));
+  const list=$('#detailList');
+  list.replaceChildren();
+  for(const n of rows){
+    const el=make('li');
+    el.append(make('div',n.published+'　·　'+n.code,'meta'),make('h3',n.title));
+    const count=n.observations.length;
+    const likes=n.observations.find(o=>o.likes!=null)?.likes;
+    el.append(make('span',count+' 条观察　·　'+(n.diff?'点赞记录有差异':likes==null?'点赞未知':likes+' 赞'),n.diff?'badge r1':'meta'));
+    const box=make('details');
+    box.open=n.diff;
+    box.append(make('summary','查看来源记录'));
+    const table=make('table'),head=table.createTHead().insertRow();
+    const titlesChanged=n.observations.some(o=>o.title && o.title!==n.title);
+    if(titlesChanged)table.className='variants';
+    for(const title of ['采样日','来源','点赞',...(titlesChanged?['标题']:[])])head.append(make('th',title));
+    const body=table.createTBody();
+    for(const o of n.observations){
+      const r=body.insertRow();
+      for(const val of [o.day,sources.get(o.source)||o.source,o.likes??'未知',...(titlesChanged?[o.title||'缺失']:[])])r.insertCell().textContent=val;
+    }
+    box.append(table);
+    if(n.diff)box.append(make('div','各记录的更新时间未核实，不能直接将差值计为新增点赞。','notice'));
+    el.append(box);
+    list.append(el);
+  }
+}
+function render(){
+  const q=$('#query').value.trim().toLowerCase();
+  const visible=groups.filter(([id,rows])=>modes[mode](rows)&&rows.some(n=>
+    [id,n.code,...n.observations.map(o=>o.title)].join(' ').toLowerCase().includes(q)));
+  const dates=days.length?days[0]+(days.at(-1)!==days[0]?' 至 '+days.at(-1):''):'无';
+  $('#stats').textContent='采样日 '+dates+'　·　'+groups.length+' 位作者，'+notes.length+' 篇作品，'+days.length+' 条观察记录';
+  for(const btn of document.querySelectorAll('[data-mode]')){
+    const key=btn.dataset.mode;
+    btn.setAttribute('aria-pressed',key===mode);
+    btn.classList.toggle('soft',key===mode);
+    btn.textContent=btn.dataset.title+' '+groups.filter(([,rows])=>modes[key](rows)).length;
+  }
+  const roster=$('#roster');
+  roster.replaceChildren();
+  $('#layout').hidden=!visible.length;$('#empty').hidden=!!visible.length;
+  if(!visible.length)return;
+  selected=visible[0][0];
+  for(const [id,rows] of visible){
+    const b=make('button'),row=make('span','','row');
+    b.dataset.author=id;
+    row.append(make('b','作者 '+id),make('small',rows.length+' 篇作品'+(rows.some(n=>n.diff)?' · 点赞差异':'')));
+    b.append(row,make('span',rows[0].title));
+    b.onclick=()=>{selected=id;display()};
+    roster.append(b);
+  }
+  roster.scrollTop=0;
+  display();
+}
+for(const btn of document.querySelectorAll('[data-mode]')){
+  btn.dataset.title=btn.textContent;
+  btn.onclick=()=>{mode=btn.dataset.mode;render()};
+}
+$('#query').oninput=render;
+$('#clear').onclick=()=>{$('#query').value='';mode='all';render()};
+render();
+</script>
+</body></html>

@@ -1,0 +1,4 @@
+# 本机样本及衍生数据库，含 SQLite 日志与备份
+/local-samples/
+/local-data/
+__pycache__/
